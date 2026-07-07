@@ -1,0 +1,98 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>SiteBlocker - Blocklist</title>
+<style>
+  body {
+    font-family: system-ui, sans-serif;
+    max-width: 720px;
+    margin: 30px auto;
+    padding: 0 16px;
+    background: #111;
+    color: #eee;
+  }
+  h1 { font-size: 20px; }
+  p.hint { color: #999; font-size: 13px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 16px;
+  }
+  th, td {
+    text-align: left;
+    padding: 8px;
+    border-bottom: 1px solid #333;
+    font-size: 13px;
+  }
+  th { color: #999; font-weight: 500; }
+  input[type="text"] {
+    width: 100%;
+    box-sizing: border-box;
+    background: #1e1e1e;
+    border: 1px solid #444;
+    color: #eee;
+    border-radius: 4px;
+    padding: 5px 7px;
+    font-size: 13px;
+  }
+  button {
+    background: #2a2a2a;
+    color: #eee;
+    border: 1px solid #444;
+    border-radius: 6px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  button:hover { background: #333; }
+  button.danger:hover { background: #5a2323; border-color: #a33; }
+  #addForm {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr auto;
+    gap: 8px;
+    margin-top: 20px;
+    align-items: end;
+  }
+  #addForm label {
+    font-size: 12px;
+    color: #999;
+    display: block;
+    margin-bottom: 3px;
+  }
+  .empty-hint { color: #666; font-style: italic; padding: 8px; }
+</style>
+</head>
+<body>
+  <h1>SiteBlocker - blocklist</h1>
+  <p class="hint">
+    Leave "Path contains" empty to block the entire site. Fill it in (e.g.
+    <code>/shorts/</code>) to only block URLs whose path contains that text.
+  </p>
+  <table>
+    <thead>
+      <tr><th>Enabled</th><th>Name</th><th>Host</th><th>Path contains</th><th></th></tr>
+    </thead>
+    <tbody id="rulesBody"></tbody>
+  </table>
+
+  <form id="addForm">
+    <div>
+      <label>Name</label>
+      <input type="text" id="newName" placeholder="e.g. Twitter" />
+    </div>
+    <div>
+      <label>Host</label>
+      <input type="text" id="newHost" placeholder="e.g. x.com" />
+    </div>
+    <div>
+      <label>Path contains (optional)</label>
+      <input type="text" id="newPath" placeholder="e.g. /shorts/" />
+    </div>
+    <button type="submit">Add</button>
+  </form>
+
+  <script src="common.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

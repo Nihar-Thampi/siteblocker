@@ -1,0 +1,42 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Blocked</title>
+<style>
+  body {
+    font-family: system-ui, sans-serif;
+    background: #111;
+    color: #eee;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    margin: 0;
+  }
+  div.card { text-align: center; }
+  h1 { font-size: 1.5rem; margin-bottom: 0.25rem; }
+  p { color: #999; }
+  button {
+    margin-top: 16px;
+    background: #2a2a2a;
+    color: #eee;
+    border: 1px solid #444;
+    border-radius: 6px;
+    padding: 8px 16px;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  button:hover { background: #333; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>Blocked for productivity</h1>
+    <p id="ruleName"></p>
+    <button id="manageBtn">Manage blocklist</button>
+  </div>
+  <script src="common.js"></script>
+  <script src="blocked.js"></script>
+</body>
+</html>
