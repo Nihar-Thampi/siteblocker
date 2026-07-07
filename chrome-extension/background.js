@@ -3,7 +3,7 @@ importScripts("common.js");
 // --- declarativeNetRequest: blocks full-page navigations before they load ---
 
 async function rebuildDeclarativeRules() {
-  const { rules, blockingEnabled } = await getStorage();
+  const { rules, blockingEnabled, unlocks } = await getStorage();
   const existing = await chrome.declarativeNetRequest.getDynamicRules();
   const removeRuleIds = existing.map((r) => r.id);
 
@@ -11,6 +11,7 @@ async function rebuildDeclarativeRules() {
   if (blockingEnabled) {
     for (const rule of rules) {
       if (!rule.enabled) continue;
+      if (rule.mode === "password" && isUnlocked(unlocks, rule.id)) continue;
       const regexFilter = buildRegexFilter(rule);
       addRules.push({
         id: rule.id,
@@ -22,7 +23,7 @@ async function rebuildDeclarativeRules() {
         },
         action: {
           type: "redirect",
-          redirect: { extensionPath: `/blocked.html?id=${rule.id}` },
+          redirect: { extensionPath: interceptExtensionPath(rule) },
         },
       });
     }
@@ -40,15 +41,24 @@ async function rebuildDeclarativeRules() {
 // new main_frame request to intercept). ---
 
 chrome.webNavigation.onHistoryStateUpdated.addListener(async (details) => {
-  const { rules, blockingEnabled } = await getStorage();
+  const { rules, blockingEnabled, unlocks } = await getStorage();
   if (!blockingEnabled) return;
   for (const rule of rules) {
     if (!rule.enabled || !rule.pathContains) continue;
+    if (rule.mode === "password" && isUnlocked(unlocks, rule.id)) continue;
     if (urlMatchesRule(details.url, rule)) {
-      chrome.tabs.update(details.tabId, { url: blockedPageUrl(rule.id) });
+      chrome.tabs.update(details.tabId, { url: interceptPageUrl(rule) });
       return;
     }
   }
+});
+
+// A rule unlocked via password.html re-locks itself once its unlock window
+// expires, via an alarm scheduled at unlock time (see password.js). Storage
+// changes alone wouldn't re-trigger a rebuild once the window quietly
+// passes, since nothing else touches storage at that exact moment.
+chrome.alarms.onAlarm.addListener((alarm) => {
+  if (alarm.name.startsWith("relock-")) refreshAll();
 });
 
 // --- badge: quick visual status without opening the popup ---

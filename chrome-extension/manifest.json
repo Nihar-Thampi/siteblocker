@@ -3,7 +3,7 @@
   "name": "SiteBlocker",
   "version": "1.0.0",
   "description": "Blocks specific sites and paths (e.g. youtube.com/shorts/) for productivity.",
-  "permissions": ["declarativeNetRequest", "storage", "webNavigation", "tabs"],
+  "permissions": ["declarativeNetRequest", "storage", "webNavigation", "tabs", "alarms"],
   "host_permissions": ["<all_urls>"],
   "background": {
     "service_worker": "background.js"

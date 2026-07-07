@@ -56,7 +56,25 @@ Details → Extension options) to add/edit/delete rules:
   `www.youtube.com`, `music.youtube.com`)
 - **Path contains** (optional): e.g. `/shorts/` - leave empty to block the
   entire site instead of just a path
+- **Mode**: `Block` always blocks. `Password protected` blocks until you
+  enter the rule's password, at which point it's allowed for that rule's
+  "Unlock minutes" - after that it automatically re-locks.
 - Changes apply immediately, no reload needed
+
+### Password-protected rules
+
+Switch a rule's mode to **Password protected**, then set a password and an
+unlock duration (in minutes). Once set, visiting a blocked URL for that rule
+shows a password prompt instead of an outright block; entering the correct
+password unlocks it for the configured duration (it takes you to the site's
+homepage rather than the exact URL you were on), after which it locks again
+automatically.
+
+This is a self-control friction mechanism, not real security - the password
+is hashed (SHA-256) before being stored so it isn't sitting in plain text,
+but anyone with access to `chrome://extensions` could disable or edit the
+extension outright to bypass it. It's meant to add a deliberate pause before
+you can access something, not to stop a determined bypass.
 
 ## Limitations
 

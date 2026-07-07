@@ -14,28 +14,44 @@
   }
   h1 { font-size: 20px; }
   p.hint { color: #999; font-size: 13px; }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 16px;
+  .rule-card {
+    border: 1px solid #333;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-top: 14px;
   }
-  th, td {
-    text-align: left;
-    padding: 8px;
-    border-bottom: 1px solid #333;
-    font-size: 13px;
+  .rule-row {
+    display: grid;
+    grid-template-columns: auto 1.3fr 1fr 1fr auto;
+    gap: 8px;
+    align-items: end;
   }
-  th { color: #999; font-weight: 500; }
-  input[type="text"] {
+  .password-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 8px;
+    align-items: end;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed #333;
+  }
+  label {
+    font-size: 11px;
+    color: #999;
+    display: block;
+    margin-bottom: 3px;
+  }
+  input[type="text"], input[type="password"], input[type="number"], select {
     width: 100%;
     box-sizing: border-box;
     background: #1e1e1e;
     border: 1px solid #444;
     color: #eee;
     border-radius: 4px;
-    padding: 5px 7px;
+    padding: 6px 7px;
     font-size: 13px;
   }
+  .checkbox-cell { display: flex; align-items: center; height: 30px; }
   button {
     background: #2a2a2a;
     color: #eee;
@@ -47,6 +63,12 @@
   }
   button:hover { background: #333; }
   button.danger:hover { background: #5a2323; border-color: #a33; }
+  .password-status {
+    font-size: 11px;
+    color: #999;
+    grid-column: 1 / -1;
+    margin-top: -2px;
+  }
   #addForm {
     display: grid;
     grid-template-columns: 1.2fr 1fr 1fr auto;
@@ -54,13 +76,7 @@
     margin-top: 20px;
     align-items: end;
   }
-  #addForm label {
-    font-size: 12px;
-    color: #999;
-    display: block;
-    margin-bottom: 3px;
-  }
-  .empty-hint { color: #666; font-style: italic; padding: 8px; }
+  .empty-hint { color: #666; font-style: italic; }
 </style>
 </head>
 <body>
@@ -68,13 +84,11 @@
   <p class="hint">
     Leave "Path contains" empty to block the entire site. Fill it in (e.g.
     <code>/shorts/</code>) to only block URLs whose path contains that text.
+    Set a rule's mode to "Password" to be able to unlock it temporarily
+    instead of it always being blocked.
   </p>
-  <table>
-    <thead>
-      <tr><th>Enabled</th><th>Name</th><th>Host</th><th>Path contains</th><th></th></tr>
-    </thead>
-    <tbody id="rulesBody"></tbody>
-  </table>
+
+  <div id="rulesContainer"></div>
 
   <form id="addForm">
     <div>

@@ -1,5 +1,7 @@
 // Shared storage schema + helpers used by background.js, options.js, popup.js.
 
+// mode: "block" always blocks. "password" blocks until the correct password
+// is entered on password.html, which then allows access for unlockMinutes.
 const DEFAULT_RULES = [
   {
     id: 1,
@@ -7,6 +9,9 @@ const DEFAULT_RULES = [
     host: "youtube.com",
     pathContains: "/shorts/",
     enabled: true,
+    mode: "block",
+    passwordHash: null,
+    unlockMinutes: 15,
   },
   {
     id: 2,
@@ -14,6 +19,9 @@ const DEFAULT_RULES = [
     host: "facebook.com",
     pathContains: "",
     enabled: false,
+    mode: "block",
+    passwordHash: null,
+    unlockMinutes: 15,
   },
   {
     id: 3,
@@ -21,13 +29,16 @@ const DEFAULT_RULES = [
     host: "instagram.com",
     pathContains: "",
     enabled: false,
+    mode: "block",
+    passwordHash: null,
+    unlockMinutes: 15,
   },
 ];
 
 function getStorage() {
   return new Promise((resolve) => {
     chrome.storage.local.get(
-      { rules: null, blockingEnabled: true, nextId: 4 },
+      { rules: null, blockingEnabled: true, nextId: 4, unlocks: {} },
       (data) => {
         if (data.rules === null) {
           data.rules = DEFAULT_RULES;
@@ -36,6 +47,20 @@ function getStorage() {
       }
     );
   });
+}
+
+// unlocks maps rule id -> ms-since-epoch timestamp the unlock expires at.
+function isUnlocked(unlocks, ruleId) {
+  const until = unlocks && unlocks[ruleId];
+  return typeof until === "number" && until > Date.now();
+}
+
+async function sha256Hex(text) {
+  const bytes = new TextEncoder().encode(text);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
 }
 
 function setStorage(values) {
@@ -70,6 +95,24 @@ function urlMatchesRule(url, rule) {
 
 function blockedPageUrl(ruleId) {
   return chrome.runtime.getURL(`blocked.html?id=${ruleId}`);
+}
+
+function passwordPageUrl(ruleId) {
+  return chrome.runtime.getURL(`password.html?id=${ruleId}`);
+}
+
+// Extension-relative path (for declarativeNetRequest's redirect.extensionPath)
+// of the page a locked rule should redirect to.
+function interceptExtensionPath(rule) {
+  const page = rule.mode === "password" ? "password.html" : "blocked.html";
+  return `/${page}?id=${rule.id}`;
+}
+
+// Full chrome-extension:// URL (for chrome.tabs.update) of the same page.
+function interceptPageUrl(rule) {
+  return rule.mode === "password"
+    ? passwordPageUrl(rule.id)
+    : blockedPageUrl(rule.id);
 }
 
 // Builds a declarativeNetRequest regexFilter (RE2 syntax - no lookaround, no
